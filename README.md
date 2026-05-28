@@ -1,0 +1,1 @@
+This pokedex is made for a school work feel free to use it as template I got inspired by the Pokemón Legends Z/A pokedex view, also made a way to see the shinies, make teams, user login and a battle system
