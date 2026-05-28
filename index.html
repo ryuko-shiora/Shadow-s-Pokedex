@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pokédex Battle System</title>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- LOAD BAR -->
+<div id="loadProgress"></div>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<section id="loginScreen" class="screen active">
+
+  <div class="login-device">
+
+    <div class="login-topbar">
+      <div class="login-topbar-dot"></div>
+      <div class="login-topbar-dot"></div>
+      <div class="login-topbar-dot"></div>
+    </div>
+
+    <div class="login-body">
+
+      <div class="login-avatar">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="8" r="4" stroke="#4dd9ff" stroke-width="2"/>
+          <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" stroke="#4dd9ff" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="login-right">
+
+        <div class="login-username">
+          TRAINER LOGIN
+        </div>
+
+        <div class="login-section-label">
+          ACCESS SYSTEM
+        </div>
+
+        <div class="login-field">
+          <label>Usuario</label>
+          <input id="loginUser" type="text"/>
+        </div>
+
+        <div class="login-field">
+          <label>Contraseña</label>
+          <input id="loginPass" type="password"/>
+        </div>
+
+        <button class="login-btn" onclick="doLogin()">
+          INICIAR SESIÓN
+        </button>
+
+        <div class="login-error" id="loginError">
+          Usuario o contraseña incorrectos
+        </div>
+
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <div class="login-footer-btn">
+        <span class="key-hint">↵</span>
+        ENTER
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= APP SCREEN ================= -->
+<section id="appScreen" class="screen">
+
+  <!-- TOPBAR -->
+  <header class="app-topbar">
+
+    <div class="app-logo">
+      POKÉDEX
+    </div>
+
+    <div class="nav-tabs">
+
+      <div class="nav-tab active"
+           data-tab="pokedex"
+           onclick="switchTab('pokedex', this)">
+        Pokédex
+      </div>
+
+      <div class="nav-tab"
+           data-tab="teams"
+           onclick="switchTab('teams', this)">
+        Equipos
+      </div>
+
+      <div class="nav-tab"
+           data-tab="battle"
+           onclick="switchTab('battle', this)">
+        Batalla
+      </div>
+
+    </div>
+
+    <div class="app-right">
+
+      <div class="stat-bar">
+        <span id="caughtCount">
+          ⚡ 0
+        </span>
+
+        <span id="totalCount">
+          / 0
+        </span>
+      </div>
+
+      <div class="user-pill" onclick="openProfileModal()">
+
+        <div class="user-pill-avatar">
+          <img id="trainerAvatar" src="" alt="">
+        </div>
+
+        <div class="user-pill-name" id="userNameDisplay">
+          Trainer
+        </div>
+
+      </div>
+
+      <button class="login-btn"
+              style="width:auto;padding:8px 14px;"
+              onclick="logout()">
+        Logout
+      </button>
+
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="app-content">
+
+    <!-- ================= POKEDEX TAB ================= -->
+    <section id="tab-pokedex" class="tab-panel active">
+
+      <div class="pokedex-layout">
+
+        <!-- LEFT PREVIEW -->
+        <div class="pokemon-preview">
+
+          <div class="preview-bg-circle"></div>
+          <div class="preview-bg-circle"></div>
+
+          <div class="preview-img-wrap">
+            <img id="previewImg"
+                 class="preview-img"
+                 src=""
+                 style="display:none;">
+          </div>
+
+          <div id="previewPlaceholder"
+               class="preview-placeholder">
+            Selecciona un Pokémon
+          </div>
+
+          <div id="previewMeta"
+               style="display:none; width:100%;">
+
+            <div class="preview-number"
+                 id="previewNum">
+            </div>
+
+            <div class="preview-name"
+                 id="previewName">
+            </div>
+
+            <div class="preview-types"
+                 id="previewTypes">
+            </div>
+
+            <div class="preview-stats"
+                 id="previewStats">
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="pokedex-right">
+
+          <div class="pokedex-toolbar">
+
+            <input class="search-box"
+                   placeholder="Buscar Pokémon..."
+                   oninput="filterPokemon(this.value)"/>
+
+            <!-- SHINY BUTTON -->
+            <button
+              id="shinyBtn"
+              class="shiny-btn"
+              onclick="toggleShinyMode()"
+            >
+
+              <svg
+                class="shiny-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z"/>
+              </svg>
+
+              <span>Shiny</span>
+
+            </button>
+
+            <div class="toolbar-count"
+                 id="toolbarCount">
+              0 Pokémon
+            </div>
+
+          </div>
+
+          <div class="pokemon-grid"
+               id="pokemonGrid">
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= TEAMS TAB ================= -->
+    <section id="tab-teams" class="tab-panel">
+
+      <div class="teams-layout">
+
+        <!-- TEAM 1 -->
+        <div class="team-column">
+
+          <div class="team-header">
+
+            <div class="team-dot"
+                 style="background:var(--team1)">
+            </div>
+
+            <h2>EQUIPO 1</h2>
+
+            <div class="team-counter"
+                 id="team1Count">
+              0 / 6
+            </div>
+
+          </div>
+
+          <div id="team1Slots"></div>
+
+          <button class="battle-ready-btn e1-btn"
+                  id="battleBtn1"
+                  onclick="startBattle()">
+            INICIAR BATALLA
+          </button>
+
+        </div>
+
+        <!-- TEAM 2 -->
+        <div class="team-column">
+
+          <div class="team-header">
+
+            <div class="team-dot"
+                 style="background:var(--team2)">
+            </div>
+
+            <h2>EQUIPO 2</h2>
+
+            <div class="team-counter"
+                 id="team2Count">
+              0 / 6
+            </div>
+
+          </div>
+
+          <div id="team2Slots"></div>
+
+          <button class="battle-ready-btn e2-btn"
+                  id="battleBtn2"
+                  onclick="startBattle()">
+            INICIAR BATALLA
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ================= BATTLE TAB ================= -->
+    <section id="tab-battle" class="tab-panel">
+
+      <div class="battle-layout">
+
+        <div class="battle-arena">
+
+          <div class="battle-field">
+
+            <div class="battle-divider"></div>
+
+            <div class="battle-vs">
+              VS
+            </div>
+
+            <!-- PLAYER -->
+            <div class="battler">
+
+              <div class="battler-card"
+                   id="battlerCard1">
+
+                <img class="battler-img"
+                     id="battlerImg1"
+                     src="">
+
+                <div class="battler-name"
+                     id="battlerName1">
+                </div>
+
+                <div class="hp-bar-wrap">
+
+                  <span class="hp-label">
+                    HP
+                  </span>
+
+                  <div class="hp-track">
+
+                    <div class="hp-fill"
+                         id="hpFill1">
+                    </div>
+
+                  </div>
+
+                  <span class="hp-val"
+                        id="hpVal1">
+                  </span>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- ENEMY -->
+            <div class="battler">
+
+              <div class="battler-card"
+                   id="battlerCard2">
+
+                <img class="battler-img"
+                     id="battlerImg2"
+                     src="">
+
+                <div class="battler-name"
+                     id="battlerName2">
+                </div>
+
+                <div class="hp-bar-wrap">
+
+                  <span class="hp-label">
+                    HP
+                  </span>
+
+                  <div class="hp-track">
+
+                    <div class="hp-fill"
+                         id="hpFill2">
+                    </div>
+
+                  </div>
+
+                  <span class="hp-val"
+                        id="hpVal2">
+                  </span>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="battle-log"
+               id="battleLog">
+          </div>
+
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="battle-controls">
+
+          <div class="battle-team-panel">
+
+            <div class="battle-team-label">
+              Equipo 1
+            </div>
+
+            <div class="battle-pokemon-list"
+                 id="battleTeam1List">
+            </div>
+
+          </div>
+
+          <button class="attack-btn"
+                  id="attackBtn"
+                  onclick="doAttack()">
+            ATACAR
+          </button>
+
+          <div class="battle-team-panel">
+
+            <div class="battle-team-label">
+              Equipo 2
+            </div>
+
+            <div class="battle-pokemon-list"
+                 id="battleTeam2List">
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</section>
+
+<!-- ================= PROFILE MODAL ================= -->
+<div class="profile-modal"
+     id="profileModal">
+
+  <div class="profile-box">
+
+    <h2>Perfil</h2>
+
+    <input type="text"
+           id="newUsername"
+           placeholder="Nuevo usuario">
+
+    <input type="password"
+           id="newPassword"
+           placeholder="Nueva contraseña">
+
+    <select id="trainerSelect">
+      <option value="red">Red</option>
+      <option value="blue">Blue</option>
+      <option value="leaf">Leaf</option>
+      <option value="n">N</option>
+      <option value="adaman">Adaman</option>
+    </select>
+
+    <button onclick="saveProfile()">
+      Guardar cambios
+    </button>
+
+    <button onclick="closeProfileModal()">
+      Cerrar
+    </button>
+
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
